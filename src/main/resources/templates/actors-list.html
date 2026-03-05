@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Actor List</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9; /* Light green background */
+            color: #333; /* Dark text for readability */
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #00897b; /* Turquoise */
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed; /* Fix the navbar at the top */
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            color: #b2dfdb; /* Lighter turquoise on hover */
+        }
+
+        /* Page content styling */
+        .content {
+            margin-top: 80px; /* Push content down to avoid overlap with fixed navbar */
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .actor-list {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+            margin-top: 5rem;
+        }
+
+        .actor-list h1 {
+            font-size: 2.5em;
+            color: #00796b; /* Dark turquoise */
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .actor-list ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .actor-list ul li {
+            font-size: 1.2em;
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 4px solid #00796b; /* Add left border for visual separation */
+            background-color: #f1f1f1;
+            transition: background-color 0.3s ease;
+        }
+
+        .actor-list ul li:hover {
+            background-color: #e0f2f1; /* Lighter turquoise hover effect */
+        }
+
+        .actor-list a {
+            text-decoration: none;
+            color: #00796b; /* Turquoise */
+            transition: color 0.3s ease;
+            font-weight: bold;
+        }
+
+        .actor-list a:hover {
+            color: #004d40; /* Darker turquoise on hover */
+            text-decoration: underline;
+        }
+
+        /* Responsive Design for Mobile */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                margin: 10px 0;
+                font-size: 16px;
+            }
+
+            .actor-list {
+                padding: 20px;
+                width: 90%;
+                margin-top: 20px;
+            }
+
+            .actor-list h1 {
+                font-size: 2em;
+            }
+
+            .actor-list ul li {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+    <script>
+        function confirmDelete(idActor) {
+            // Open the modal
+            const modal = document.getElementById("delete-modal");
+            modal.style.display = "flex";
+
+            // Update the delete button's onclick to submit the correct form
+            document.getElementById("confirm-delete-btn").onclick = function () {
+                document.getElementById(`delete-form-${idActor}`).submit();
+            };
+        }
+
+        function closeModal() {
+            // Close the modal
+            const modal = document.getElementById("delete-modal");
+            modal.style.display = "none";
+        }
+    </script>
+</head>
+<body>
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/films">View Films</a>
+    <a href="/gens">View Gens</a>
+    <a href="/actors">View Actors</a>
+    <a href="/directors">View Directors</a>
+    <div>
+        <a th:if="${session.user == null}" th:href="@{/login}">Login</a>
+        <a th:if="${session.user != null}" th:href="@{/logout}">Logout</a>
+    </div>
+</div>
+
+<div class="actor-list">
+    <h1>Actor List</h1>
+    <ul>
+        <li th:each="actor : ${actors}">
+            <a th:href="@{/actors/{id}(id=${actor.idActor})}" th:text="${actor.firstName + ' ' + actor.lastName}"></a>
+        </li>
+    </ul>
+    <a href="/admin/add-actor" th:if="${session.user != null and session.user.role == 'ADMIN'}" style="padding: 10px; background-color: #00796b; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">
+        Add actor
+    </a>
+</div>
+
+</body>
+</html>

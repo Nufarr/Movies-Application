@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Actor Details</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9; /* Light background color */
+            color: #333;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #00897b; /* Turquoise */
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed; /* Fix the navbar at the top */
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            color: #b2dfdb; /* Lighter turquoise on hover */
+        }
+
+        /* Page content styling */
+        .content {
+            margin-top: 80px; /* Push content down to avoid overlap with fixed navbar */
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .actor-details {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .actor-details h1 {
+            font-size: 2.5em;
+            color: #00796b; /* Dark turquoise */
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .actor-details p {
+            margin: 10px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .actor-details .genres {
+            margin-top: 20px;
+        }
+
+        .actor-details .genres ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .actor-details .genres ul li {
+            font-size: 1.1em;
+            margin: 5px 0;
+            padding-left: 10px;
+        }
+
+        .actor-details .genres ul li::before {
+            content: "•";
+            color: #00897b; /* Green bullet */
+            margin-right: 10px;
+        }
+
+        /* Button styling */
+        .button {
+            background-color: #00796b;
+            color: white;
+            font-size: 1.1em;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background-color: #004d40;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+        }
+        .button.cancel {
+            background-color: #b0bec5; /* A soft gray-blue shade for distinction */
+            color: #ffffff; /* White text for readability */
+            padding: 8px 15px; /* Consistent padding with other buttons */
+            font-size: 1.1em; /* Same font size as other buttons */
+            border: none; /* Remove any default browser borders */
+            border-radius: 4px; /* Rounded corners to match other buttons */
+            cursor: pointer; /* Pointer cursor for interactivity */
+            transition: background-color 0.3s ease; /* Smooth hover transition */
+        }
+
+        .button.cancel:hover {
+            background-color: #90a4ae; /* Slightly darker shade on hover */
+        }
+
+        .modal-content button {
+            margin: 5px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                margin: 10px 0;
+            }
+
+            .actor-details {
+                width: 90%;
+                padding: 20px;
+            }
+
+            .actor-details h1 {
+                font-size: 2em;
+            }
+
+            .actor-details p,
+            .actor-details label,
+            .actor-details button {
+                font-size: 1em;
+            }
+        }
+    </style>
+
+    <script>
+        function closeModal() {
+            // Close the modal
+            const modal = document.getElementById("delete-modal");
+            modal.style.display = "none";
+        }
+
+        function confirmDeleteActor(idActor) {
+            // Open the modal
+            const modal = document.getElementById("delete-actor-modal");
+            modal.style.display = "flex";
+
+            // Update the delete button's onclick to submit the correct form
+            document.getElementById("confirm-delete-actor-btn").onclick = function () {
+                document.getElementById(`delete-form-${idActor}`).submit();
+            };
+        }
+    </script>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <a href="/">Home</a>
+    <a href="/films">View Films</a>
+    <a href="/gens">View Gens</a>
+    <a href="/actors">View Actors</a>
+    <a href="/directors">View Directors</a>
+    <div>
+        <a th:if="${session.user == null}" th:href="@{/login}">Login</a>
+        <a th:if="${session.user != null}" th:href="@{/logout}">Logout</a>
+    </div>
+</div>
+
+<!-- Actor Details Section -->
+<div class="content">
+    <div class="actor-details">
+        <h1 th:text="${actor.firstName + ' ' + actor.lastName}">Actor Name</h1>
+        <p><strong>Birth Date:</strong> <span th:text="${actor.birthDate}">01-01-2023</span></p>
+        <p><strong>Gender:</strong> <span th:text="${gender}">Not specified</span></p>
+        <p><strong>Nationality:</strong> <span th:text="${actor.nationality}">Not specified</span></p>
+
+        <!-- Films this Actor has Appeared In -->
+        <div class="Films">
+            <p><strong>Films:</strong></p>
+            <ul>
+                <li th:each="film : ${films}">
+                    <a th:href="@{/films/{id}(id=${film.id})}" th:text="${film.denumire}">Film Title</a>
+                </li>
+            </ul>
+        </div>
+        <form th:action="@{/admin/delete-actor/{id}(id=${actor.idActor})}" method="post" style="display:inline;" id="delete-form-${actor.idActor}">
+            <input type="hidden" name="adminEmail" th:if="${session.user != null}" th:value="${session.user.email}" />
+            <button class="button delete" type="button" onclick="confirmDeleteActor('${actor.idActor}')" th:if="${session.user != null and session.user.role == 'ADMIN'}" style="padding: 10px; background-color: #00796b; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Delete Actor</button>
+        </form>
+    </div>
+</div>
+<div id="delete-actor-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <p>Are you sure you want to delete this actor?</p>
+        <button class="button delete confirm" id="confirm-delete-actor-btn">Yes, Delete</button>
+        <button class="button cancel" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+</body>
+</html>

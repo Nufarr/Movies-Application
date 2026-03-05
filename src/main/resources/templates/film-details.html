@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Film Details</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9; /* Light background color */
+            color: #333;
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #00897b; /* Turquoise */
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed; /* Fix the navbar at the top */
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Add shadow for depth */
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            color: #b2dfdb; /* Lighter turquoise on hover */
+        }
+
+        /* Page content styling */
+        .content {
+            margin-top: 80px; /* Push content down to avoid overlap with fixed navbar */
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .film-details {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .film-details h1 {
+            font-size: 2.5em;
+            color: #00796b; /* Dark turquoise */
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .film-details p {
+            margin: 10px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .film-details .genres {
+            margin-top: 20px;
+        }
+
+        .film-details .genres ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .film-details .genres ul li {
+            font-size: 1.1em;
+            margin: 5px 0;
+            padding-left: 10px;
+        }
+
+        .film-details .genres ul li::before {
+            content: "•";
+            color: #00897b; /* Green bullet */
+            margin-right: 10px;
+        }
+
+        /* Form styling */
+        .film-details .review-form {
+            margin-top: 30px;
+            background-color: #f7f7f7;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .film-details label {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .film-details input[type="number"],
+        .film-details textarea {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        .film-details button {
+            background-color: #00796b;
+            color: white;
+            font-size: 1.1em;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .film-details button:hover {
+            background-color: #004d40;
+        }
+
+        /* Reviews styling (comment box appearance) */
+        .review {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        .review:hover {
+            background-color: #f1f1f1; /* Light gray on hover */
+        }
+
+        .review p {
+            margin: 5px 0;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .review .score {
+            font-weight: bold;
+            color: #00796b;
+        }
+
+        /* Button for Edit/Delete functionality */
+        .button.edit,
+        .button.delete {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            padding: 8px 15px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 4px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .button.edit:hover {
+            background-color: #45a049;
+        }
+
+        .button.delete {
+            background-color: #f44336; /* Red */
+        }
+
+        .button.delete:hover {
+            background-color: #e53935;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                margin: 10px 0;
+            }
+
+            .film-details {
+                width: 90%;
+                padding: 20px;
+            }
+
+            .film-details h1 {
+                font-size: 2em;
+            }
+
+            .film-details p,
+            .film-details label,
+            .film-details button {
+                font-size: 1em;
+            }
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+        }
+        .button.cancel {
+            background-color: #b0bec5; /* A soft gray-blue shade for distinction */
+            color: #ffffff; /* White text for readability */
+            padding: 8px 15px; /* Consistent padding with other buttons */
+            font-size: 1.1em; /* Same font size as other buttons */
+            border: none; /* Remove any default browser borders */
+            border-radius: 4px; /* Rounded corners to match other buttons */
+            cursor: pointer; /* Pointer cursor for interactivity */
+            transition: background-color 0.3s ease; /* Smooth hover transition */
+        }
+
+        .button.cancel:hover {
+            background-color: #90a4ae; /* Slightly darker shade on hover */
+        }
+
+        .modal-content button {
+            margin: 5px;
+        }
+    </style>
+    <script>
+        // Function to show/hide the edit form
+        function showEditForm() {
+            var form = document.getElementById("edit-form-");
+            var button = document.getElementById("edit-button");
+            if (form) {
+                // Toggle form visibility
+                form.style.display = (form.style.display === "none" || form.style.display === "") ? "block" : "none";
+                button.style.display = (form.style.display === "block") ? "none" : "block";
+            }
+        }
+
+        function confirmDelete(idFilm, idUser) {
+            // Open the modal
+            const modal = document.getElementById("delete-modal");
+            modal.style.display = "flex";
+
+            // Update the delete button's onclick to submit the correct form
+            document.getElementById("confirm-delete-btn").onclick = function () {
+                document.getElementById(`delete-form-${idFilm}-${idUser}`).submit();
+            };
+        }
+
+        function closeModal() {
+            // Close the modal
+            const modal = document.getElementById("delete-modal");
+            modal.style.display = "none";
+        }
+
+        function confirmDeleteFilm(idFilm) {
+            // Open the modal
+            const modal = document.getElementById("delete-film-modal");
+            modal.style.display = "flex";
+
+            // Update the delete button's onclick to submit the correct form
+            document.getElementById("confirm-delete-film-btn").onclick = function () {
+                document.getElementById(`delete-form-${idFilm}`).submit();
+            };
+        }
+
+    </script>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/films}">View Films</a>
+    <a th:href="@{/gens}">View Gens</a>
+    <a th:href="@{/actors}">View Actors</a>
+    <a th:href="@{/directors}">View Directors</a>
+    <div>
+        <a th:if="${session.user == null}" th:href="@{/login}">Login</a>
+        <a th:if="${session.user != null}" th:href="@{/logout}">Logout</a>
+    </div>
+</div>
+
+<p th:if="${error}" th:text="${error}" style="color: red;"></p>
+
+
+<!-- Film Details Section -->
+<div class="content">
+    <div class="film-details">
+        <h1 th:text="${film.title}">Film Title</h1>
+        <p><strong>Director:</strong> <a th:href="@{/directors/{id}(id=${director.id})}" th:text="${director.name}">Director
+            Name</a></p>
+        <p><strong>Release Date:</strong> <span th:text="${film.releaseDate}">2023-01-01</span></p>
+        <p><strong>Rating:</strong>
+            <span th:if="${film.rating != 0}" th:text="${film.rating}"></span>
+            <span th:if="${film.rating == 0}">No reviews yet</span>
+        </p>
+        <p><strong>Budget:</strong> $<span th:text="${film.budget}">100,000,000</span></p>
+        <p><strong>Main Actors:</strong>
+            <span th:each="actor, iterStat : ${actors}">
+                <a th:href="@{/actors/{id}(id=${actor.id})}" th:text="${actor.name}">Actor Name</a>
+                <span th:if="${not iterStat.last}">, </span>
+            </span>
+        </p>
+        <p><strong>Description:</strong></p>
+        <p th:text="${film.description}">This is a sample film description.</p>
+
+        <div class="genres">
+            <h2>Genres</h2>
+            <ul>
+                <li th:each="genre : ${genres}" th:text="${genre}">Genre: </li>
+            </ul>
+        </div>
+
+        <!-- Review Form -->
+        <h2>Write a Review</h2>
+        <form class="review-form" th:action="@{/reviews/submit}" method="post" th:if="${session.user != null}">
+            <input type="hidden" name="filmId" th:value="${film.idFilm}">
+            <input type="hidden" name="userId" th:value="${session.user.idUser}">
+            <div>
+                <label for="score">Score:</label>
+                <input type="number" id="score" name="score" min="0" max="10" step="0.1" required>
+            </div>
+            <div>
+                <label for="description">Description:</label><br>
+                <textarea name="description" id="description" rows="4" cols="50" required></textarea>
+            </div>
+            <button type="submit">Submit Review</button>
+        </form>
+        <p th:if="${session.user == null}">
+            You must <a th:href="@{/login}">log in</a> to write a review.
+        </p>
+
+        <!-- Reviews Section -->
+        <h2>Reviews</h2>
+        <div th:each="review : ${reviews}">
+            <div class="review">
+                <p class="score"><strong>Score:</strong> <span th:text="${review.scor}"></span></p>
+                <p><strong>Description:</strong> <span th:text="${review.descriere}"></span></p>
+                <div th:if="${session.user != null and review.id.idUser == session.user.idUser}">
+                    <button class="button edit" id="edit-button" type="button" onclick="showEditForm()">Edit</button>
+
+                    <!-- Edit Review Form -->
+                    <form th:id="'edit-form-'" class="review-form" style="display: none;" th:action="@{/reviews/edit}" method="post">
+                        <input type="hidden" name="idFilm" th:value="${review.id.idFilm}">
+                        <input type="hidden" name="idUser" th:value="${review.id.idUser}">
+                        <div>
+                            <label for="score">Score:</label>
+                            <input type="number" id="edit-score" name="score" min="0" max="10" step="0.1" th:value="${review.scor}" required>
+                        </div>
+                        <div>
+                            <label for="description">Description:</label><br>
+                            <textarea name="description" id="edit-description" rows="4" cols="50" required th:text="${review.descriere}"></textarea>
+                        </div>
+                        <button class="button submit" type="submit">Submit</button>
+                    </form>
+
+                    <!-- Delete Review -->
+                    <form th:action="@{/reviews/delete}" method="post" style="display: inline;" id="delete-form-${review.id.idFilm}-${review.id.idUser}">
+                        <input type="hidden" name="idFilm" th:value="${review.id.idFilm}">
+                        <input type="hidden" name="idUser" th:value="${review.id.idUser}">
+                        <button class="button delete" type="button" onclick="confirmDelete('${review.id.idFilm}', '${review.id.idUser}')">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <form th:action="@{/admin/delete-film/{id}(id=${film.idFilm})}" method="post" style="display:inline;" id="delete-form-${review.id.idFilm}">
+            <input type="hidden" name="adminEmail" th:if="${session.user != null}" th:value="${session.user.email}" />
+            <button class="button delete" type="button" onclick="confirmDeleteFilm('${review.id.idFilm}')" th:if="${session.user != null and session.user.role == 'ADMIN'}" style="padding: 10px; background-color: #00796b; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Delete</button>
+        </form>
+    </div>
+</div>
+
+<div id="delete-film-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <p>Are you sure you want to delete this film?</p>
+        <button class="button delete confirm" id="confirm-delete-film-btn">Yes, Delete</button>
+        <button class="button cancel" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+<div id="delete-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <p>Are you sure you want to delete this review?</p>
+        <button class="button delete confirm" id="confirm-delete-btn">Yes, Delete</button>
+        <button class="button cancel" onclick="closeModal()">Cancel</button>
+    </div>
+</div>
+
+</body>
+</html>

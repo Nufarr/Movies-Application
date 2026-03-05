@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Page</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9; /* Light green background */
+            color: #333; /* Dark text for readability */
+        }
+
+        /* Navbar styling */
+        .navbar {
+            background-color: #00897b; /* Turquoise */
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .navbar a:hover {
+            color: #b2dfdb; /* Light turquoise hover */
+        }
+
+        /* Page Content Styles */
+        .content {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #ffffff;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .content h1 {
+            color: #00796b; /* Dark turquoise */
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .content p {
+            color: #555;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .content a {
+            display: block; /* Make links block elements for vertical stacking */
+            margin: 5px 0;
+            padding: 12px 20px;
+            background-color: #00796b; /* Turquoise */
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            border-radius: 6px;
+            transition: background-color 0.3s ease;
+        }
+
+        .content a:hover {
+            background-color: #004d40; /* Darker turquoise on hover */
+        }
+
+        /* Responsive Design for Mobile */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                margin: 10px 0;
+                font-size: 16px;
+            }
+
+            .content {
+                padding: 20px;
+                width: 90%;
+                margin-top: 20px;
+            }
+
+            .content h1 {
+                font-size: 2em;
+            }
+
+            .content a {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/films}">View Films</a>
+    <a th:href="@{/gens}">View Gens</a>
+    <a th:href="@{/actors}">View Actors</a>
+    <a th:href="@{/directors}">View Directors</a>
+    <div>
+        <a th:if="${session.user == null}" th:href="@{/login}">Login</a>
+        <a th:if="${session.user != null}" th:href="@{/logout}">Logout</a>
+    </div>
+</div>
+
+<!-- Page Content -->
+<div class="content">
+    <h1>Welcome to the Film Application</h1>
+    <p>Choose an option:</p>
+    <a th:href="@{/films}">View Films</a>
+    <a th:href="@{/gens}">View Gens</a>
+    <a th:href="@{/actors}">View Actors</a>
+    <a th:href="@{/directors}">View Directors</a>
+    <a th:href="@{/login}">Login</a>
+</div>
+
+</body>
+</html>
